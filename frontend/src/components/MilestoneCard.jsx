@@ -37,6 +37,8 @@ const FileIcon = () => (
 export function MilestoneCard({ milestone, project, role, onDone }) {
   const [file, setFile] = useState(null);
   const [uploading, setUploading] = useState(false);
+  // Status transaksi on-chain terakhir milestone ini: dikirim -> terkonfirmasi.
+  const [txNote, setTxNote] = useState(null);
   const fileInput = useRef(null);
 
   const countdown = useCountdown(milestone.state === "Submitted" ? milestone.releasableAt : 0n);
@@ -49,7 +51,10 @@ export function MilestoneCard({ milestone, project, role, onDone }) {
   async function run(method, ...args) {
     const contract = await getWriteContract();
     const tx = await contract[method](id, index, ...args);
+    // Mode demo tidak punya hash; hanya transaksi sungguhan yang dilacak.
+    if (tx.hash) setTxNote({ hash: tx.hash, done: false });
     await tx.wait();
+    if (tx.hash) setTxNote({ hash: tx.hash, done: true });
     onDone();
   }
 
@@ -114,6 +119,15 @@ export function MilestoneCard({ milestone, project, role, onDone }) {
         </div>
         <span className="ms-amount">{amount} ETH</span>
       </div>
+
+      {txNote && (
+        <p className="caption" role="status">
+          {txNote.done ? "Transaksi terkonfirmasi di blockchain." : "Transaksi terkirim, menunggu konfirmasi blok."}{" "}
+          <a href={`https://eth-sepolia.blockscout.com/tx/${txNote.hash}`} target="_blank" rel="noreferrer">
+            Lihat {txNote.hash.slice(0, 10)}…{txNote.hash.slice(-4)} di Blockscout
+          </a>
+        </p>
+      )}
 
       {hasPanel && (
         <div className="ms-panel">

@@ -19,7 +19,7 @@ const STATE = ["None", "Funded", "Submitted", "Released", "Refunded", "Disputed"
 export const DEMO_ROLES = ["client", "freelancer", "arbitrator"];
 
 export const DEMO_ACCOUNTS = {
-  client: { role: "client", label: "Klien", address: "0xC1i3n70000000000000000000000000000000001" },
+  client: { role: "client", label: "Klien", address: "0xC11E470000000000000000000000000000000001" },
   freelancer: { role: "freelancer", label: "Freelancer", address: "0xF9ee1a0000000000000000000000000000000002" },
   arbitrator: { role: "arbitrator", label: "Arbitrator", address: "0xA9b1770000000000000000000000000000000003" },
 };
@@ -27,8 +27,30 @@ export const DEMO_ACCOUNTS = {
 // Sengaja pendek supaya auto-release bisa diperagakan hidup-hidup di panggung.
 const DEMO_REVIEW_PERIOD = 20;
 
-let demoOn = false;
-let demoRole = "client";
+// Flag demo dan peran disimpan di sessionStorage supaya muat ulang halaman (F5)
+// tidak melempar pengunjung ke layar "Pasang MetaMask". Data proyek tetap di memori.
+const KEY = "escrow-demo";
+
+function readSaved() {
+  try {
+    return JSON.parse(window.sessionStorage.getItem(KEY) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+function save() {
+  try {
+    if (demoOn) window.sessionStorage.setItem(KEY, JSON.stringify({ role: demoRole }));
+    else window.sessionStorage.removeItem(KEY);
+  } catch {
+    /* penyimpanan diblokir: demo tetap jalan, hanya tidak bertahan setelah muat ulang */
+  }
+}
+
+const saved = typeof window !== "undefined" ? readSaved() : null;
+let demoOn = Boolean(saved);
+let demoRole = DEMO_ROLES.includes(saved?.role) ? saved.role : "client";
 let state = null;
 const listeners = new Set();
 
@@ -87,23 +109,27 @@ export function getDemoAccount() {
 export function setDemoRole(role) {
   if (!DEMO_ROLES.includes(role)) return;
   demoRole = role;
+  save();
   notify();
 }
 
 export function enableDemo() {
   demoOn = true;
   ensure();
+  save();
   notify();
 }
 
 export function disableDemo() {
   demoOn = false;
+  save();
   notify();
 }
 
 export function resetDemo() {
   state = seed();
   demoRole = "client";
+  save();
   notify();
 }
 

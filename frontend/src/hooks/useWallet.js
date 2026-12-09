@@ -84,8 +84,8 @@ export function useWallet() {
                 chainId: SEPOLIA_CHAIN_ID_HEX,
                 chainName: "Sepolia Test Network",
                 nativeCurrency: { name: "Sepolia ETH", symbol: "ETH", decimals: 18 },
-                rpcUrls: ["https://rpc.sepolia.org"],
-                blockExplorerUrls: ["https://sepolia.etherscan.io"],
+                rpcUrls: ["https://ethereum-sepolia-rpc.publicnode.com"],
+                blockExplorerUrls: ["https://eth-sepolia.blockscout.com"],
               },
             ],
           });

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { getWriteContract, humanizeError, parseEther } from "../lib/contract";
+import { DEMO_ACCOUNTS, isDemoMode } from "../lib/demo";
 
 // Urutan sengaja begini: yang pertama menjadi nilai default.
 // Bila 3 menit di urutan pertama, auto-release selalu menyela lebih dulu dan
@@ -62,6 +63,7 @@ export function CreateProject({ account, onCreated, onCancel }) {
   const nums = amounts.map((a) => Math.max(0, Number(a) || 0));
   const total = nums.reduce((sum, a) => sum + a, 0);
   const period = REVIEW_PERIODS.find((p) => p.value === reviewPeriod);
+  const demo = isDemoMode();
 
   // Peringatan yang sama dengan aturan contract, ditampilkan sebelum transaksi dikirim.
   const issues = [];
@@ -100,6 +102,21 @@ export function CreateProject({ account, onCreated, onCancel }) {
               <div className="readonly">{account}</div>
               <span className="caption">Wallet yang sedang terhubung. Ganti akun di MetaMask untuk klien lain.</span>
             </div>
+            {demo && (
+              <div className="field">
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={() => {
+                    setFreelancer(DEMO_ACCOUNTS.freelancer.address);
+                    setArbitrator(DEMO_ACCOUNTS.arbitrator.address);
+                  }}
+                >
+                  Isi alamat freelancer dan arbitrator demo
+                </button>
+                <span className="caption">Mode demo: tidak perlu wallet asli. Satu klik mengisi kedua alamat di bawah.</span>
+              </div>
+            )}
             <label className="field">
               <span className="field-label">Wallet freelancer</span>
               <input
@@ -226,7 +243,11 @@ export function CreateProject({ account, onCreated, onCancel }) {
           <button className="btn btn-dark btn-block" type="submit" form="create-form" disabled={busy}>
             {busy ? "Memproses…" : "Buat kontrak"}
           </button>
-          <p className="caption">MetaMask akan meminta tanda tangan. Biaya gas dibayar dengan ETH Sepolia.</p>
+          <p className="caption">
+            {demo
+              ? "Mode demo: tidak ada tanda tangan dan tidak ada biaya gas."
+              : "MetaMask akan meminta tanda tangan. Biaya gas dibayar dengan ETH Sepolia."}
+          </p>
         </aside>
       </div>
     </div>

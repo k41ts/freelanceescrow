@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { humanizeError } from "../lib/contract";
+import { isDemoMode } from "../lib/demo";
 
 /**
  * Tombol untuk aksi on-chain.
@@ -34,7 +35,7 @@ export function TxButton({ children, onRun, variant = "primary", disabled = fals
       >
         {status === "pending" ? "Memproses…" : children}
       </button>
-      {status === "pending" && <span className="txbutton-hint">Konfirmasi di MetaMask, lalu tunggu blok.</span>}
+      {status === "pending" && <span className="txbutton-hint">{isDemoMode() ? "Memproses simulasi…" : "Konfirmasi di MetaMask, lalu tunggu blok."}</span>}
       {status === "error" && <span className="txbutton-error">{message}</span>}
     </span>
   );

@@ -2,7 +2,11 @@ import { BrowserProvider, Contract, formatEther, parseEther } from "ethers";
 import abi from "./FreelanceEscrow.abi.json";
 import { demoFetchProjectDetail, demoFetchProjects, getDemoContract, isDemoMode } from "./demo";
 
-export const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS ?? "";
+// Alamat deployment Sepolia yang aktif (publik, tercantum di README). Dipakai sebagai
+// bawaan supaya build di Vercel langsung berfungsi tanpa env var; isi
+// VITE_CONTRACT_ADDRESS hanya bila ingin menunjuk ke deployment lain.
+const DEPLOYED_ADDRESS = "0xD1325AB34C853B47678D18bC1C0cEdC70d1Ba576";
+export const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS || DEPLOYED_ADDRESS;
 export const SEPOLIA_CHAIN_ID = 11155111n;
 export const SEPOLIA_CHAIN_ID_HEX = "0xaa36a7";
 

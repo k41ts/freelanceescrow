@@ -108,6 +108,17 @@ npm install
 npm run dev
 ```
 
+### 4. Deploy ke Vercel
+
+Repo sudah menyertakan `vercel.json` (di root dan di `frontend/`), jadi dua pengaturan ini sama-sama jalan:
+
+- **Root Directory = `frontend`** (disarankan): Vercel memakai `frontend/vercel.json`, framework Vite.
+- **Root Directory = repo root**: Vercel memakai `vercel.json` di root, yang menjalankan build di `frontend/` dan menyajikan `frontend/dist`.
+
+Alamat kontrak Sepolia yang aktif sudah menjadi nilai bawaan, jadi build langsung berfungsi tanpa env var.
+Isi `VITE_CONTRACT_ADDRESS` hanya untuk menunjuk ke deployment lain, dan `VITE_PINATA_JWT` (scoped key
+`org:files:write`) bila ingin upload IPFS sungguhan. Mode demo tidak membutuhkan keduanya.
+
 ## Persiapan demo
 
 Butuh **3 akun MetaMask** di jaringan Sepolia — klien, freelancer, dan arbitrator — yang
